@@ -19,7 +19,7 @@ Feature: FinLedger360 Banking Account Opening and Fund Transfer (TC-01)
    Then the transfer confirmation "Transfer Complete!" should be displayed
    And the source and destination account balances should reflect "<amount>"
 
-#    Examples:
-#      | amount |
-#      | 15.00  |
-#      | 25.50  |
+   Examples:
+     | amount |
+     | 15.00  |
+     | 25.50  |
