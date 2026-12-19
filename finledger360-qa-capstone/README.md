@@ -162,7 +162,7 @@ Install the following tools before executing the project:
 - Google Chrome or another supported browser.
 - Git.
 
-Verify installations:
+Verify installations
 
 ```bash
 java -version
