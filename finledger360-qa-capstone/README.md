@@ -1,72 +1,177 @@
-# FinLedger360 — Digital Banking, Ledger Reconciliation & Fraud ETL Validator (`PRD-QA-02`)
+# FinLedger360 – Digital Banking, Ledger Reconciliation & Fraud ETL Validator
 
-An end-to-end **BFSI Quality Engineering Capstone** validating digital banking workflows across **UI (Selenium BDD + Playwright JS)**, **API (REST Assured)**, **DB Reconciliation (Python-PyTest)**, **Performance/Stress Engineering (Apache JMeter)**, **Settlement ETL & ACID SQL**, and **Jenkins CI/CD Governance**.
+**Project ID:** PRD-QA-02  
+**Project Type:** BFSI Quality Engineering Capstone  
+**Domain:** Banking, Financial Services & Insurance (BFSI)
 
 ---
 
-## Architecture & Repository Layout
+## 1. Project Overview
+
+FinLedger360 is an end-to-end Banking Quality Engineering and Test Automation project designed to validate critical digital banking operations, financial transactions, ledger reconciliation, settlement processing, and fraud detection workflows.
+
+The project implements a multi-layer testing strategy covering UI automation, API testing, database validation, performance engineering, ETL validation, and CI/CD integration.
+
+It combines industry-relevant automation frameworks and testing technologies to simulate real-world banking scenarios and identify functional defects, transaction inconsistencies, performance bottlenecks, and data integrity issues.
+
+### Business Objective
+
+To ensure that digital banking transactions are:
+
+- Functionally correct and reliable.
+- Secure against unauthorized access.
+- Consistent across APIs, databases, and financial ledgers.
+- Resilient under concurrent user activity.
+- Properly reconciled during settlement processing.
+- Monitored for suspicious financial transaction patterns.
+
+---
+
+## 2. Technology Stack
+
+| Testing Layer | Technologies |
+|---|---|
+| UI Automation | Java, Selenium WebDriver, Cucumber BDD, TestNG |
+| UI Automation (Modern) | JavaScript, Playwright |
+| API Automation | Java, REST Assured |
+| Database Testing | Python, PyTest, SQLite |
+| Performance Testing | Apache JMeter |
+| ETL Validation | Python |
+| SQL Validation | SQL, ACID transaction checks |
+| Build Management | Maven, npm |
+| CI/CD | Jenkins |
+| Reporting | HTML Reports, JMeter Dashboard, Playwright Trace Viewer |
+
+---
+
+## 3. System Architecture
+
+The project follows a layered testing architecture to validate banking workflows across multiple application components.
+
+```text
+                  FINLEDGER360
+                       |
+             Digital Banking System
+                       |
+        +--------------+--------------+
+        |              |              |
+      UI Layer      API Layer      Database
+        |              |              |
+   +----+----+     REST Assured    PyTest
+   |         |          |          SQLite
+Selenium  Playwright    |              |
+   |         |          |              |
+   +----+----+----------+--------------+
+                       |
+               Settlement ETL
+                       |
+                Ledger SQL
+                       |
+              Reconciliation
+                       |
+               Fraud Validation
+                       |
+                JMeter Testing
+                       |
+                 Jenkins CI/CD
+                       |
+                Test Reports
+```
+
+---
+
+## 4. Repository Structure
 
 ```text
 finledger360-qa-capstone/
+│
 ├── .gitignore
-├── README.md                     # Architecture, setup, CLI commands, rubric mapping
-├── PRD.md                        # Product Requirements Document (BFSI problem, invariants, NFRs)
-├── TRD.md                        # Technical Requirements Document (stack, API/ETL/JMeter/CI specs)
-├── DATABASE_SCHEMA.md            # ER diagram (Mermaid), DDL, dim_accounts, staging_txns, fact_ledger
-├── APP_FLOW.md                   # End-to-end banking, API, ETL & CI/CD flowcharts (Mermaid)
-├── UI_UX.md                      # Classic banking UI/UX spec (Times New Roman, anti-AI-slop tokens)
-├── TEST_PLAN.md                  # 1-page Test Plan with 18 scenarios (P0/P1/P2)
-├── BUG_REPORTS.md                # 7-field Jira-style BFSI severity/priority bug tickets
-├── AI_USAGE_LOG.md               # AI SQL review, boundary test data & anomaly detection notes
-├── Jenkinsfile                   # CI/CD Build -> Test -> JMeter -> SQL -> Archive Reports
-├── ui-selenium-bdd/              # Java Selenium POM + Cucumber Scenario Outline + Log4j2
-├── ui-playwright-js/             # Playwright POM + Trace Viewer + Failure Videos + { request }
-├── api-restassured/              # Account & Transfer API suite + Schema/JsonPath + Negative 4xx
-├── py-pytest-suite/              # Python-PyTest + SQLite DB fixture reconciliation
-├── perf-jmeter/                  # Correlated banking .jmx + CSV + Non-GUI HTML dashboard
-└── etl-ledger-checks/            # settlement_etl.py + ledger_reconciliation.sql + HTML report
+├── README.md
+├── PRD.md
+├── TRD.md
+├── DATABASE_SCHEMA.md
+├── APP_FLOW.md
+├── UI_UX.md
+├── TEST_PLAN.md
+├── BUG_REPORTS.md
+├── AI_USAGE_LOG.md
+│
+├── Jenkinsfile
+│
+├── ui-selenium-bdd/
+│   └── Java Selenium POM + Cucumber BDD
+│
+├── ui-playwright-js/
+│   └── Playwright POM + Trace Viewer + Failure Videos
+│
+├── api-restassured/
+│   └── REST Assured API Automation Suite
+│
+├── py-pytest-suite/
+│   └── Python PyTest Database Reconciliation
+│
+├── perf-jmeter/
+│   └── JMeter Load & Stress Testing
+│
+└── etl-ledger-checks/
+    ├── settlement_etl.py
+    ├── ledger_reconciliation.sql
+    └── HTML Reports
 ```
 
 ---
 
-## Core Scenarios & Panel Rubric Coverage
+## 5. Core Testing Scenarios
 
-| Rubric Criterion (Weight) | Capstone Module(s) | Core Scenarios Covered |
-|---|---|---|
-| **Test Plan, Agile & Bug Reports (15%)** | `TEST_PLAN.md`, `BUG_REPORTS.md`, `PRD.md` | 18 prioritized scenarios (P0/P1/P2), 7-field Jira-style BFSI defect log |
-| **UI Automation (25%)** | `ui-selenium-bdd/`, `ui-playwright-js/`, `py-pytest-suite/` | **TC-01** (Selenium POM + Cucumber BDD), **TC-02** (Playwright POM + Trace/Video + `{ request }`), **TC-04** (PyTest SQLite reconciliation) |
-| **API Automation (20%)** | `api-restassured/` | **TC-03** (`GET /customers/{id}/accounts`, `POST /transfer`, JSON Schema/JsonPath, CRUD chaining, `400`/`401`/`403`/`404`) |
-| **JMeter Performance & ETL/SQL (20%)** | `perf-jmeter/`, `etl-ledger-checks/` | **TC-05** (15-user Load + 40-user Stress step-up, `${accountId}` correlation, HTML report), **TC-06** (ACID balance, duplicate, orphan, null/3-sigma checks) |
-| **Jenkins CI/CD, AI Audit & Demo (20%)** | `Jenkinsfile`, `AI_USAGE_LOG.md` | **TC-07** (`> ₹1,00,000` spike detection, boundary test data, human code-review sign-off, 5-stage Jenkins pipeline) |
+| Test ID | Module | Scenario | Validation |
+|---|---|---|---|
+| TC-01 | Selenium BDD | Digital banking UI workflows | POM, Cucumber scenarios |
+| TC-02 | Playwright | UI and hybrid API testing | Trace, video, APIRequestContext |
+| TC-03 | REST Assured | Account and fund transfer APIs | Status codes, JSON Schema, JsonPath |
+| TC-04 | PyTest | Database reconciliation | SQLite balance and transaction validation |
+| TC-05 | JMeter | Load and stress testing | 15-user load, 40-user stress |
+| TC-06 | ETL & SQL | Settlement and ledger validation | ACID, duplicates, orphan records, NULL and 3-sigma checks |
+| TC-07 | Fraud Detection & CI/CD | Suspicious transaction detection | ₹1,00,000 threshold, audit and Jenkins pipeline |
 
 ---
 
-## Quickstart CLI Commands
+## 6. Panel Evaluation & Rubric Mapping
 
-```powershell
-# 1. Java API Automation (REST Assured)
-cd api-restassured
-mvn test
+| Evaluation Criterion | Weight | Covered Modules |
+|---|---:|---|
+| Test Planning, Agile & Defect Management | 15% | PRD, TEST_PLAN, BUG_REPORTS |
+| UI Automation | 25% | Selenium BDD, Playwright |
+| API Automation | 20% | REST Assured |
+| Performance, ETL & SQL | 20% | JMeter, PyTest, SQL |
+| Jenkins CI/CD, AI Audit & Demonstration | 20% | Jenkinsfile, AI_USAGE_LOG |
 
-# 2. Java UI Automation (Selenium + TestNG + Cucumber BDD)
-cd ..\ui-selenium-bdd
-mvn test                     # Opens Chrome browser (headed by default)
-# mvn test -Dheadless=true   # Headless mode for CI/CD
+**Total: 100%**
 
-# 3. Playwright JS UI + Hybrid API Suite
-cd ..\ui-playwright-js
-npm install
-npx playwright test
+---
 
-# 4. Python PyTest Ledger Reconciliation Suite
-cd ..\py-pytest-suite
-python -m pytest -m smoke -v
+## 7. Prerequisites & Environment Setup
 
-# 5. Settlement ETL & ACID SQL Reconciliation
-cd ..\etl-ledger-checks
-python settlement_etl.py
+Install the following tools before executing the project:
 
-# 6. Apache JMeter Non-GUI Performance & Stress Run
-cd ..\perf-jmeter
-jmeter -n -t finledger_stress.jmx -l results\results.jtl -e -o report
+- Java JDK (compatible with the Maven project configuration).
+- Apache Maven.
+- Node.js and npm.
+- Python 3.
+- Apache JMeter.
+- Jenkins (for CI/CD execution).
+- Google Chrome or another supported browser.
+- Git.
+
+Verify installations
+
+```bash
+java -version
+mvn -version
+node -version
+npm -version
+python --version
+jmeter --version
 ```
+
+---
+
