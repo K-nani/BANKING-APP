@@ -1,0 +1,8 @@
+2026-12-19 12:14:36 INFO  com.finledger360.ui.bdd.Hooks - Initialized ChromeDriver via Hooks (headless=true)
+2026-12-19 12:14:40 INFO  com.finledger360.ui.pages.LoginPage - Registered fresh ParaBank user 'finpom_11d8c90b' -> 'Welcome finpom_11d8c90b'
+2026-12-19 12:14:41 INFO  com.finledger360.ui.pages.AccountsOverviewPage - Captured 1 account balances: {21225=515.50}
+2026-12-19 12:14:44 INFO  com.finledger360.ui.pages.OpenAccountPage - Opened new SAVINGS account id=21447 (Account Opened!)
+2026-12-19 12:14:45 INFO  com.finledger360.ui.pages.AccountsOverviewPage - Captured 2 account balances: {21225=415.50, 21447=100.00}
+2026-12-19 12:14:47 INFO  com.finledger360.ui.pages.TransferFundsPage - Submitted transfer of 40.00 from 21225 to 21447
+2026-12-19 12:14:49 INFO  com.finledger360.ui.pages.AccountsOverviewPage - Captured 2 account balances: {21225=375.50, 21447=140.00}
+2026-12-19 12:14:50 INFO  com.finledger360.ui.bdd.Hooks - Closed ChromeDriver instance via Hooks
