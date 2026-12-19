@@ -1,0 +1,151 @@
+pipeline {
+    agent any
+
+    options {
+        timestamps()
+        buildDiscarder(logRotator(numToKeepStr: '15'))
+        timeout(time: 30, unit: 'MINUTES')
+    }
+
+    environment {
+        PARABANK_BASE_URL = 'https://parabank.parasoft.com/parabank/'
+        PARABANK_API_URL  = 'https://parabank.parasoft.com/parabank/services/bank'
+        HEADLESS          = 'true'
+    }
+
+    stages {
+        stage('1. Build & Environment Audit') {
+            steps {
+                script {
+                    if (isUnix()) {
+                        sh '''
+                            java -version
+                            mvn -version
+                            node -v
+                            python3 --version
+                            jmeter -v
+                        '''
+                    } else {
+                        bat '''
+                            java -version
+                            mvn -version
+                            node -v
+                            python --version
+                            jmeter -v
+                        '''
+                    }
+                }
+            }
+        }
+
+        stage('2. Java API & Selenium BDD Test') {
+            parallel {
+                stage('REST Assured API Suite') {
+                    steps {
+                        dir('api-restassured') {
+                            script {
+                                if (isUnix()) {
+                                    sh "mvn test -DapiBaseUrl=${PARABANK_API_URL}"
+                                } else {
+                                    bat "mvn test -DapiBaseUrl=%PARABANK_API_URL%"
+                                }
+                            }
+                        }
+                    }
+                }
+                stage('Selenium TestNG & Cucumber BDD') {
+                    steps {
+                        dir('ui-selenium-bdd') {
+                            script {
+                                if (isUnix()) {
+                                    sh "mvn test -Dheadless=${HEADLESS}"
+                                } else {
+                                    bat "mvn test -Dheadless=%HEADLESS%"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        stage('3. Playwright JS & PyTest Ledger') {
+            steps {
+                dir('ui-playwright-js') {
+                    script {
+                        if (isUnix()) {
+                            sh 'npm ci && npx playwright test --trace retain-on-failure'
+                        } else {
+                            bat 'npm ci && npx playwright test --trace retain-on-failure'
+                        }
+                    }
+                }
+                dir('py-pytest-suite') {
+                    script {
+                        if (isUnix()) {
+                            sh 'python3 -m pytest -m smoke -v && python3 -m pytest -v'
+                        } else {
+                            bat 'python -m pytest -m smoke -v && python -m pytest -v'
+                        }
+                    }
+                }
+            }
+        }
+
+        stage('4. JMeter Perf & Settlement ETL SQL Gate') {
+            steps {
+                dir('perf-jmeter') {
+                    script {
+                        if (isUnix()) {
+                            sh '''
+                                mkdir -p results
+                                rm -rf results/results.jtl report
+                                jmeter -n -t finledger_stress.jmx -j results/jmeter.log -l results/results.jtl -e -o report
+                            '''
+                        } else {
+                            bat '''
+                                if not exist results mkdir results
+                                if exist results\\results.jtl del /f /q results\\results.jtl
+                                if exist report rmdir /s /q report
+                                call jmeter -n -t finledger_stress.jmx -j results\\jmeter.log -l results\\results.jtl -e -o report
+                            '''
+                        }
+                    }
+                }
+                dir('etl-ledger-checks') {
+                    script {
+                        if (isUnix()) {
+                            sh 'python3 settlement_etl.py'
+                        } else {
+                            bat 'python settlement_etl.py'
+                        }
+                    }
+                }
+            }
+        }
+
+        stage('5. Archive Reports & Artifacts') {
+            steps {
+                junit allowEmptyResults: true, testResults: 'api-restassured/target/surefire-reports/*.xml,ui-selenium-bdd/target/surefire-reports/*.xml'
+                archiveArtifacts artifacts: '''
+                    api-restassured/target/logs/*.log,
+                    ui-selenium-bdd/target/cucumber-reports/**,
+                    ui-selenium-bdd/target/logs/*.log,
+                    ui-playwright-js/playwright-report/**,
+                    ui-playwright-js/test-results/**,
+                    perf-jmeter/report/**,
+                    perf-jmeter/results/*.jtl,
+                    perf-jmeter/BOTTLENECK_ANALYSIS.md,
+                    etl-ledger-checks/reconciliation_report.html,
+                    etl-ledger-checks/banking_ledger.db
+                ''', allowEmptyArchive: true
+            }
+        }
+    }
+
+    post {
+        always {
+            echo 'FinLedger360 CI/CD Pipeline finished — inspect archived Cucumber, Playwright, JMeter, and Ledger Reconciliation reports.'
+        }
+    }
+}

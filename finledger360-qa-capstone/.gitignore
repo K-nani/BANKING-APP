@@ -1,0 +1,42 @@
+# Compiled Java & Maven artifacts
+target/
+*.class
+*.jar
+*.war
+*.ear
+*.log
+
+# Node & Playwright artifacts
+node_modules/
+test-results/
+playwright-report/
+playwright/.cache/
+blob-report/
+
+# Python & PyTest artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+*.db-journal
+
+# JMeter generated run logs & reports (keep .jmx & sample CSVs)
+perf-jmeter/results/*.jtl
+perf-jmeter/report/
+jmeter.log
+
+# ETL generated databases & HTML reports (reproducible via script)
+etl-ledger-checks/*.db
+etl-ledger-checks/reconciliation_report.html
+
+# OS & IDE files
+.DS_Store
+Thumbs.db
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
