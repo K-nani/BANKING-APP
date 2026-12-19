@@ -48,7 +48,7 @@ public class BankingSteps {
         Assert.assertTrue(savingsAccountId.matches("\\d+"), "Expected numeric account ID, got: " + savingsAccountId);
     }
 
-    @And("the new account should appear in Accounts Overview")
+    @And( "the new account should appear in Accounts Overview")
     public void verifyNewAccountInOverview() {
         overviewPage = overviewPage.open();
         Map<String, BigDecimal> balances = overviewPage.getAccountBalances();
